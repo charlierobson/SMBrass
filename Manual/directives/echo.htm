@@ -1,6 +1,6 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">
         <h3>.echo and .echoln</h3>
-        <pre class="code">.echo <i>expression [, expression, [, expression [ ... ]]]</i></pre>
+        <pre class="code">.echo <i>expression [, expression [, expression [, ... ]]]</i></pre>
         <p>This outputs text or the result of an expression to the output console. For example:</p>
         <pre class="code">_routine:
     ld (hl), a
@@ -16,5 +16,6 @@ _end_of_routine:
     <p>The <tt class="code">.echoln</tt> directive echoes a newline character at the end of the list of items. For example, both of these do the same thing:</p>
     <pre class="code">.echoln "x=", x
 .echo "x=", x, "\n"</pre>
-    
+    <p>The first expression can be a .NET-style format string, after which the subsequent expressions will be substituted into it.</p>
+    <pre class="code">echoln "PC is ${0:X4} on page {1}", $, #</pre>
     <link rel="Stylesheet" href="../style.css" />

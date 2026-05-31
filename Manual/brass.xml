@@ -49,11 +49,11 @@ _data
         <note description="Double quotes are optional, but recommended." />
     </item>
     <item
-        name="echo"
-        highlight=".echo"
+        name="echo/echoln"
+        highlight=".echo/.echoln"
         colour="directive"
-        syntax=".echo &lt;i&gt;expression&lt;/i&gt;"
-        description="This outputs a line of text or the result of an expression to the output console."
+        syntax=".echo &lt;i&gt;expression [, expression [, ... ]]&lt;/i&gt;"
+        description="This text or the result of an expression to the output console. The .echoln directive echoes a newline character at the end of the list of items. The first expression can be a .NET-style format string, after which the subsequent expressions will be substituted into it."
     >
         <example code="_routine:
     ld (hl), a
@@ -64,6 +64,9 @@ _end_of_routine:
 .echo &amp;quot;The routine _routine is &amp;quot;
 .echo _end_of_routine - _routine
 .echo &amp;quot; bytes in size.\n&amp;quot;" />
+        <example code=".echoln &amp;quot;x=&amp;quot;, x
+.echo &amp;quot;x=&amp;quot;, x, &amp;quot;\n&amp;quot;" />
+        <example code=".echoln &amp;quot;PC is ${0:X4} on page {1}&amp;quot;, $, #" />
     </item>
     
     
@@ -128,8 +131,8 @@ _end_of_routine:
         name="breakpoint"
         highlight=".breakpoint"
         colour="directive"
-        syntax=".breakpoint"
-        description="Adds a breakpoint to the current line. This does not directly have any effect on the output binary, but can affect some of the output debugging information (for example, breakpoints can be added to Emukon's debugger via patch files)."
+        syntax=".breakpoint &lt;i&gt;[description]&lt;/i&gt;"
+        description="Adds a breakpoint to the current line. This does not directly have any effect on the output binary, but can affect some of the output debugging information (for example, breakpoints can be added to Emukon's debugger via patch files). The description field is a text string (optionally enclosed in &quot;speech marks&quot;) which is exported along with the breakpoint information."
 
     />
     </group>
@@ -393,9 +396,40 @@ counting = $1234
             name="var/tvar/tempvar"
             highlight=".var/.tvar/.tempvar"
             colour="directive"
-            syntax=".var &lt;i&gt;size, name&lt;/i&gt;"
-            description="This is another way to declare a label, designed to make adding variables which point to some location of safe RAM easier. The size argument is in bytes - 1 declares a byte, 2 a word, 324 a 324 byte region. The name is just any old label name (local label rules still apply!) You can use the symbols db, byte and dw, word for the size argument if you so wish. You can also declare instances of structures (see the .struct notes for more information).">
+            syntax=".var &lt;i&gt;size|type, name&lt;/i&gt;"
+            description="This is another way to declare a label, designed to make adding variables which point to some location of safe RAM easier. The size argument is in bytes - 1 declares a byte, 2 a word, 324 a 324 byte region. The name is just any old label name (local label rules still apply!) You can use a type name (e.g. byte or word) for the size argument if you so wish. Available types are:
+&lt;br /&gt;&lt;br /&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;Type&lt;/th&gt;                        &lt;th&gt;Description&lt;/th&gt;                &lt;th&gt;Size&lt;/th&gt;       &lt;th&gt;Castable&lt;/th&gt;&lt;th&gt;Definable&lt;/th&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;&lt;tt class=&quot;code&quot;&gt;byte&lt;/tt&gt;&lt;/td&gt;     &lt;td&gt;Signed byte&lt;/td&gt;                &lt;td&gt;1&lt;/td&gt;          &lt;td&gt;&#10004;&lt;/td&gt;&lt;td&gt;&#10004;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;&lt;tt class=&quot;code&quot;&gt;ubyte&lt;/tt&gt;&lt;/td&gt;    &lt;td&gt;Unsigned byte&lt;/td&gt;              &lt;td&gt;1&lt;/td&gt;          &lt;td&gt;&#10004;&lt;/td&gt;&lt;td&gt;&#10004;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;&lt;tt class=&quot;code&quot;&gt;asc&lt;/tt&gt;&lt;/td&gt;      &lt;td&gt;ASCII character&lt;/td&gt;            &lt;td&gt;1&lt;/td&gt;          &lt;td&gt;&#10004;&lt;/td&gt;&lt;td&gt;&#10004;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;&lt;tt class=&quot;code&quot;&gt;word&lt;/tt&gt;&lt;/td&gt;     &lt;td&gt;Signed word&lt;/td&gt;                &lt;td&gt;2&lt;/td&gt;          &lt;td&gt;&#10004;&lt;/td&gt;&lt;td&gt;&#10004;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;&lt;tt class=&quot;code&quot;&gt;uword&lt;/tt&gt;&lt;/td&gt;    &lt;td&gt;Unsigned word&lt;/td&gt;              &lt;td&gt;2&lt;/td&gt;          &lt;td&gt;&#10004;&lt;/td&gt;&lt;td&gt;&#10004;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;&lt;tt class=&quot;code&quot;&gt;int&lt;/tt&gt;&lt;/td&gt;      &lt;td&gt;Signed integer&lt;/td&gt;             &lt;td&gt;4&lt;/td&gt;          &lt;td&gt;&#10004;&lt;/td&gt;&lt;td&gt;&#10004;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;&lt;tt class=&quot;code&quot;&gt;uint&lt;/tt&gt;&lt;/td&gt;     &lt;td&gt;Unsigned integer&lt;/td&gt;           &lt;td&gt;4&lt;/td&gt;          &lt;td&gt;&#10004;&lt;/td&gt;&lt;td&gt;&#10004;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;&lt;tt class=&quot;code&quot;&gt;fpX.Y&lt;/tt&gt;&lt;/td&gt;    &lt;td&gt;Signed fixed-point number&lt;/td&gt;  &lt;td&gt;Variable&lt;/td&gt;   &lt;td&gt;&#10004;&lt;/td&gt;&lt;td&gt;&#10004;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;&lt;tt class=&quot;code&quot;&gt;ufpX.Y&lt;/tt&gt;&lt;/td&gt;   &lt;td&gt;Unsigned fixed-point number&lt;/td&gt;&lt;td&gt;Variable&lt;/td&gt;   &lt;td&gt;&#10004;&lt;/td&gt;&lt;td&gt;&#10004;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;&lt;tt class=&quot;code&quot;&gt;tifloat&lt;/tt&gt;&lt;/td&gt;  &lt;td&gt;TI floating-point number&lt;/td&gt;   &lt;td&gt;9&lt;/td&gt;          &lt;td&gt;&lt;/td&gt;        &lt;td&gt;&#10004;&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Any structure&lt;/td&gt;                  &lt;td&gt;User-defined structure&lt;/td&gt;     &lt;td&gt;Variable&lt;/td&gt;   &lt;td&gt;&lt;/td&gt;        &lt;td&gt;&lt;/td&gt;        &lt;/tr&gt;
+&lt;/table&gt;
+&lt;br /&gt;
+You can also declare instances of structures (see the &lt;a href=lnh_struct&gt;.struct&lt;/a&gt; notes for more information).">
             <note description="Variables defined using .tempvar or .tvar are designed for temporary variables. Temporary variables defined in one module can potentially overwrite temporary variables defined in another module (as long as the modules do not overlap - for example, if one module is a child of the other). See &lt;a href=lnh_varloc&gt;.varloc&lt;/a&gt; for examples." />
+        </item>
+       
+       <item
+            name="dvar"
+            highlight=".dvar"
+            colour="directive"
+            syntax=".dvar &lt;i&gt;type, value [, value [, ...]]&lt;/i&gt;"
+            description="Using this directive, you can output data formatted to a particular data type. The types used are the same as in the &lt;a href=lnh_var&gt;var&lt;/a&gt; directive.">
+            <example code="; Load -76.054824 into OP1
+    ld hl,Constant
+    ld de,OP1
+    ld bc,9
+    ldir
+    
+Constant: .dvar tifloat, -76.054824" />
         </item>
             
         <item
@@ -492,7 +526,7 @@ Demo3 = Name.Harry ; 2
             colour="directive"
             syntax=".inclabels &lt;i&gt;filename&lt;/i&gt;"
             description="Include a labels file to add fixed labels quickly.">
-            <note description="The file format is just a long list of label definitions, in the form [label name length in characters][label name][page (ushort)][value (ushort)] For example, the label &lt;tt&gt;fish&lt;/tt&gt;, value $1234, would be &lt;tt&gt;.db 4, &amp;quot;fish&amp;quot;, $34, $12, $00, $00&lt;/tt&gt;." />
+            <note description="The file format is just a long list of label definitions, in the form [label name length in characters][label name][value (ushort)][page (ushort)] For example, the label &lt;tt&gt;fish&lt;/tt&gt;, value $1234, would be &lt;tt&gt;.db 4, &amp;quot;fish&amp;quot;, $34, $12, $00, $00&lt;/tt&gt;." />
        </item>
 
                
@@ -837,6 +871,7 @@ multiply_8()" />
             colour="directive"
             syntax=".binarymode mode"
             description="This directive specifies the format of the output binary. Mode can be one of the following:
+            &lt;br /&gt;&lt;br /&gt;
             &lt;table&gt;
             &lt;tr&gt;&lt;th&gt; Mode &lt;/th&gt;&lt;th&gt; Description &lt;/th&gt;&lt;/tr&gt;
             &lt;tr&gt;&lt;td&gt; Raw &lt;/td&gt;&lt;td&gt; Plain, unformatted binary. (Default)  &lt;/td&gt;&lt;/tr&gt;
@@ -845,15 +880,19 @@ multiply_8()" />
             &lt;tr&gt;&lt;td&gt; MOS &lt;/td&gt;&lt;td&gt; MOS Technology hex format. &lt;/td&gt;&lt;/tr&gt;
             &lt;tr&gt;&lt;td&gt; Motorola &lt;/td&gt;&lt;td&gt; Motorola hex format.  &lt;/td&gt;&lt;/tr&gt;
             &lt;tr&gt;&lt;td&gt; TI73 &lt;/td&gt;&lt;td&gt; TI-73 binary (*.73?) &lt;/td&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;td&gt; TI73App &lt;/td&gt;&lt;td&gt; TI-73 application (*.hex) &lt;/td&gt;&lt;/tr&gt;
             &lt;tr&gt;&lt;td&gt; TI82 &lt;/td&gt;&lt;td&gt; TI-82 binary (*.83?) &lt;/td&gt;&lt;/tr&gt;
             &lt;tr&gt;&lt;td&gt; TI83 &lt;/td&gt;&lt;td&gt; TI-83 binary (*.83?) &lt;/td&gt;&lt;/tr&gt;
             &lt;tr&gt;&lt;td&gt; TI8X &lt;/td&gt;&lt;td&gt; TI-83+ binary (*.8x?) &lt;/td&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;td&gt; TI8XApp &lt;/td&gt;&lt;td&gt; TI-83+ application (*.hex) &lt;/td&gt;&lt;/tr&gt;
             &lt;tr&gt;&lt;td&gt; TI85 &lt;/td&gt;&lt;td&gt; TI-85 binary (*.85?) &lt;/td&gt;&lt;/tr&gt;
             &lt;tr&gt;&lt;td&gt; TI85 &lt;/td&gt;&lt;td&gt; TI86 TI-86 binary (*.86?) &lt;/td&gt;&lt;/tr&gt;          
             &lt;tr&gt;&lt;td&gt; SegaMS &lt;/td&gt;&lt;td&gt; Sega Master System ROM (*.sms) &lt;/td&gt;&lt;/tr&gt;                    
             &lt;tr&gt;&lt;td&gt; SegaGG &lt;/td&gt;&lt;td&gt; Sega Game Gear ROM (*.gg) &lt;/td&gt;&lt;/tr&gt;                                
             &lt;/table&gt;"
-        />
+        >
+            <note description="The &lt;tt&gt;TI8XApp&lt;/tt&gt; and &lt;tt&gt;TI73App&lt;/tt&gt; modes will also export a .8xk or .73k signed application as well, assuming you have Wappsign from the TI-83 Plus Flash Debugger SDK installed." />
+        </item>
         
         <item
             name="variablename"
@@ -872,11 +911,11 @@ multiply_8()" />
         />
         
         <item
-            name="binaryrange"
-            highlight=".binaryrange"
+            name="tiarchived"
+            highlight=".tiarchived"
             colour="directive"
-            syntax=".binaryrange start, end"
-            description="Force the output binary to span the declared range, rather than just between the lowest and highest memory addresses written to overall."
+            syntax=".tiarchived"
+            description="Specifies that the output TI binary should be flagged as archived (if applicable). Some link programs will ignore the archived flag."
         />
         
         <item
@@ -885,6 +924,81 @@ multiply_8()" />
             colour="directive"
             syntax=".unsquish"
             description="Unsquishes any following bytes when output. An unsquished byte takes up two bytes when output, and is made up of the two ASCII characters that represent it as a hexadecimal value - so, for example, $3F when unsquished will be output as '3', 'F'. Note that even though the output data is twice as big, addressing is still calculated on a single byte basis. Designed for use with the TI-8X series calculators (an unsquished program can be edited, compiled or run as machine code on the calculator). Unsquished programs on the TI-8X still require regular 'squished' data (:AsmPrgm or :End:0000:End token sequences), hence this is a switchable option rather than an output mode."
+        />
+
+        <item
+            name="signkey"
+            highlight=".signkey"
+            colour="directive"
+            syntax=".signkey &lt;i&gt;key&lt;/i&gt;"
+            description="Specifies the developer key name for signing TI applications Defaults to either 0104 or 0102, depending on whether you are creating a TI-83 Plus or a TI-73 application respectively."
+        />
+        
+        <item
+            name="appfield"
+            highlight=".appfield"
+            colour="directive"
+            syntax=".appfield &lt;i&gt;field, value&lt;/i&gt;"
+            description="Set a particular field in the application header to particular value.
+    &lt;br /&gt;&lt;br /&gt;
+    &lt;table&gt;
+        &lt;tr&gt;
+            &lt;th&gt;Field&lt;/th&gt;
+            &lt;th&gt;Name&lt;/th&gt;
+            &lt;th&gt;Description&lt;/th&gt;
+            &lt;th&gt;Type&lt;/th&gt;
+            &lt;th&gt;Default&lt;/th&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td&gt;&lt;tt&gt;revision&lt;/tt&gt;&lt;/td&gt;
+            &lt;td&gt;Program Revision&lt;/td&gt;
+            &lt;td&gt;The version of the application.&lt;/td&gt;
+            &lt;td&gt;Number (byte)&lt;/td&gt;
+            &lt;td&gt;1&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td&gt;&lt;tt&gt;build&lt;/tt&gt;&lt;/td&gt;
+            &lt;td&gt;Build Number&lt;/td&gt;
+            &lt;td&gt;Often used a sub-version. For example: v1.0 Build 10.&lt;/td&gt;
+            &lt;td&gt;Number (byte)&lt;/td&gt;
+            &lt;td&gt;1&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;!--&lt;tr&gt;
+            &lt;td&gt;&lt;tt&gt;expires&lt;/tt&gt;&lt;/td&gt;
+            &lt;td&gt;Program Expiration Date&lt;/td&gt;
+            &lt;td&gt;Date the application is valid until.&lt;/td&gt;
+            &lt;td&gt;Date&lt;/td&gt;
+            &lt;td&gt;None&lt;/td&gt;
+        &lt;/tr&gt;--&gt;
+        &lt;tr&gt;
+            &lt;td&gt;&lt;tt&gt;uses&lt;/tt&gt;&lt;/td&gt;
+            &lt;td&gt;Overuse Count&lt;/td&gt;
+            &lt;td&gt;How many times the application can be run. Must be at least 16.&lt;/td&gt;
+            &lt;td&gt;Number (byte)&lt;/td&gt;
+            &lt;td&gt;None&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td&gt;&lt;tt&gt;nosplash&lt;/tt&gt;&lt;/td&gt;
+            &lt;td&gt;Disable TI Spash Screen&lt;/td&gt;
+            &lt;td&gt;Ensures the TI splash screen isn't displayed.&lt;/td&gt;
+            &lt;td&gt;Boolean&lt;/td&gt;
+            &lt;td&gt;True&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td&gt;&lt;tt&gt;hardware&lt;/tt&gt;&lt;/td&gt;
+            &lt;td&gt;Maximum Hardware Revision&lt;/td&gt;
+            &lt;td&gt;Maximum hardware revision the application is valid on.&lt;/td&gt;
+            &lt;td&gt;Number (byte)&lt;/td&gt;
+            &lt;td&gt;None&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td&gt;&lt;tt&gt;basecode&lt;/tt&gt;&lt;/td&gt;
+            &lt;td&gt;Lowest Basecode&lt;/td&gt;
+            &lt;td&gt;The lowest basecode that the application can run on.&lt;/td&gt;
+            &lt;td&gt;OS Version (maj.minor)&lt;/td&gt;
+            &lt;td&gt;0.00&lt;/td&gt;
+        &lt;/tr&gt;
+    &lt;/table&gt;"
         />
 
         <item
@@ -1237,5 +1351,56 @@ _sprite_loop_{i}:
             syntax=".page number"
             description="Switch to assembling on a particular page."
         />
+        
+        <item
+            name="branch"
+            highlight=".branch"
+            colour="directive"
+            syntax=".branch &lt;i&gt;label&lt;/i&gt;"
+            description="Adds a branch table entry and label (for TI applications). The branch table should follow the application header."
+        >
+            <example code=".binarymode ti8xapp
+    
+.defpage 0, 16*1024, $4000
+.defpage 1, 16*1024, $4000
+
+.page 0                             ; Start page 0
+    .block 128                      ; Advance 128 bytes for header.   
+
+        jp Run                      ; Jump past the branch table
+        
+        .branch OffPageCall         ; Add a branch table item
+        
+    Run
+               
+        bcall(_OffPageCall)         ; Call the off-page function
+                                    ; (Note the _underscore!)
+        
+        bjump(_JForceCmdNoChar)     ; Exit
+
+       
+.page 1
+
+    OffPageCall
+        
+        ; Do something interesting
+        
+        ret" />
+        </item>
+        
+        <item
+            name="branchrule"
+            highlight=".branchrule"
+            colour="directive"
+            syntax=".branchrule &lt;i&gt;rule&lt;/i&gt;"
+            description="Sets the rule used to create branch table labels for TI apps. &lt;tt&gt;{*}&lt;/tt&gt; indicates the label itself. Defaults to &lt;tt&gt;_{*}&lt;/tt&gt;"
+        >
+            <example code=".branchrule _{*}
+.branch Label ; creates branch label _Label" />
+            <example code=".branchrule {*}!
+.branch Label ; creates branch label Label!" />
+            <example code=".branchrule `{*}`
+.branch Label ; creates branch label `Label`" />
+        </item>
     </group>
 </helpfile>
