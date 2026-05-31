@@ -391,7 +391,16 @@ counting = $1234
         &lt;/table&gt;   
         &lt;p&gt;The extension is only used if you do not specify an export file name, and is appended to the binary name (not replacing it - so &lt;tt&gt;binfile.bin&lt;/tt&gt; will have &lt;tt&gt;binfile.bin.inc&lt;/tt&gt;, not &lt;tt&gt;binfile.inc&lt;/tt&gt;)."
 	/>
-
+       <item
+            name="inclabels"
+            highlight=".inclabels"
+            colour="directive"
+            syntax=".inclabels &lt;i&gt;filename&lt;/i&gt;"
+            description="Include a labels file to add fixed labels quickly.">
+            <note description="The file format is just a long list of label definitions, in the form [label name length in characters][label name][value (ushort)][page (ushort)] For example, the label &lt;tt&gt;fish&lt;/tt&gt;, value $1234, would be &lt;tt&gt;.db 4, &amp;quot;fish&amp;quot;, $34, $12, $00, $00&lt;/tt&gt;." />
+       </item>
+    </group>
+    <group name="Variables">
         <item
             name="var/tvar/tempvar"
             highlight=".var/.tvar/.tempvar"
@@ -511,25 +520,17 @@ Demo3 = Name.Harry ; 2
         </item>
 
        <item
-            name="varfree"
-            highlight=".varfree"
+            name="sizeof"
+            highlight="sizeof"
             colour="directive"
-            syntax=".var &lt;i&gt;label&lt;/i&gt;"
-            description="Create a new label containing a pointer to the end of the current variable table.">
-            <note description="Deprecated from version 1.0.3.1 onwards. Do not use." />
+            syntax="sizeof(&lt;i&gt;type|variable)&lt;/i&gt;"
+            description="Determines the size of a data type or allocated variable.">
+            <example code=".var fp8.8[256], TrigTable
+
+.echoln sizeof(fp8.8)     ; Outputs 2, as 8 bits + 8 bits = 16 bits = 2 bytes.
+.echoln sizeof(TrigTable) ; Outputs 512, as sizeof(fp8.8) * 256 = 512 bytes." />
         </item>
- 
-
-       <item
-            name="inclabels"
-            highlight=".inclabels"
-            colour="directive"
-            syntax=".inclabels &lt;i&gt;filename&lt;/i&gt;"
-            description="Include a labels file to add fixed labels quickly.">
-            <note description="The file format is just a long list of label definitions, in the form [label name length in characters][label name][value (ushort)][page (ushort)] For example, the label &lt;tt&gt;fish&lt;/tt&gt;, value $1234, would be &lt;tt&gt;.db 4, &amp;quot;fish&amp;quot;, $34, $12, $00, $00&lt;/tt&gt;." />
-       </item>
-
-               
+        
     </group>
     <group name="Data">
         <item
@@ -861,6 +862,18 @@ multiply_8()" />
 .defcont \ inc a \ call
 .defcont blort" />
         </item>        
+        
+        <item
+            name="defined"
+            highlight="defined"
+            colour="directive"
+            syntax="defined(&lt;i&gt;macro&lt;/i&gt;)"
+            description="Determines whether a macro has been defined or not."
+        >
+            <example code=".if defined(debug)
+    ; The macro &amp;quot;debug&amp;quot; has been defined.
+.endif" />
+        </item>
         
     </group>
     
