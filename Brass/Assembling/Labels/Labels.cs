@@ -235,7 +235,9 @@ namespace Brass {
                 return;
             } else {
                 if (ActiveModule.Equals(NoName)) {
-                    if (PathItem != "noname") {
+                    if (PathItem == "noname") {
+                        ActiveModule = NoName;
+                    } else if (!ActiveModule.Modules.TryGetValue(PathItem, out ActiveModule)) {
                         ActiveModule = null;
                     }
                 } else {
