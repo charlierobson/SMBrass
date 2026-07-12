@@ -201,35 +201,39 @@ namespace Brass {
 
             if (!DeclaringStruct) {
                 bool WasLocal = AllLabelsLocal;
-
-                bool IsInUnnamedModule = CurrentModule.Equals(RootModule) || CurrentModule.Equals(NoName) || CurrentModule.Equals(GlobalLabels);
-                bool IsTempVar = false;
-                if (Command == ".tvar" || Command == ".tempvar") {
-                    if (IsInUnnamedModule) {
-                        DisplayError(ErrorType.Error, "Temporary variables must be declared inside a named module.", Filename, CurrentLineNumber);
-                        return false;
+                try {
+                    bool IsInUnnamedModule = CurrentModule.Equals(RootModule) || CurrentModule.Equals(NoName) || CurrentModule.Equals(GlobalLabels);
+                    bool IsTempVar = false;
+                    if (Command == ".tvar" || Command == ".tempvar") {
+                        if (IsInUnnamedModule) {
+                            DisplayError(ErrorType.Error, "Temporary variables must be declared inside a named module.", Filename, CurrentLineNumber);
+                            return false;
+                        }
+                        IsTempVar = true;
+                        // Force local labels
+                        AllLabelsLocal = true;
+                    } else if (Lt.Type == DataType.Structure) {
+                        // Force local labels
+                        AllLabelsLocal = true;
                     }
-                    AllLabelsLocal = true;
-                    IsTempVar = true;
+
+                    LabelDetails NewLabel = null;
+
+                    bool SuccessfullyAdded = TryGetLabel(VariableName, out NewLabel, true);
+
+                    NewLabel.File = Filename;
+                    NewLabel.Line = CurrentLineNumber;
+                    NewLabel.IsVariable = true;
+                    NewLabel.Type = Lt;
+                    NewLabel.TempVariable = IsTempVar;
+                    NewLabel.ArrayCount = VariableItemCount;
+
+                    if (Lt.Type == DataType.Structure) {
+                        ((StructureType)Lt).Structure.ExpandLabels(NewLabel, VariableName, false, 0);
+                    }
+                } finally {
+                    AllLabelsLocal = WasLocal;
                 }
-
-                LabelDetails NewLabel = null;
-
-                bool SuccessfullyAdded = TryGetLabel(VariableName, out NewLabel, true);
-
-                NewLabel.File = Filename;
-                NewLabel.Line = CurrentLineNumber;
-                NewLabel.IsVariable = true;
-                NewLabel.Type = Lt;
-                NewLabel.TempVariable = IsTempVar;
-                NewLabel.ArrayCount = VariableItemCount;
-
-                if (Lt.Type == DataType.Structure) {
-                    ((StructureType)Lt).Structure.ExpandLabels(NewLabel, VariableName, false, 0);
-                }
-                
-                AllLabelsLocal = WasLocal;
-
             } else {
                 // Adding something to a struct!
                 if (Lt.Type == DataType.Structure && IsSelfReferential(Lt.OutputName, CurrentStruct)) {
