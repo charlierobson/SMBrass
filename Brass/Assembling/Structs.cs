@@ -49,7 +49,7 @@ namespace Brass {
 
                     if (!CalculateVariables) {
                         if (ModuleToExpandInto.Modules.ContainsKey(SubModuleName)) {
-                            DisplayError(ErrorType.Error, "Module " + ModuleToExpandInto.Name + " already contains a submodule " + this.Name);
+                            DisplayError(ErrorType.Error, "Module " + ModuleToExpandInto.Name + " already contains a submodule " + LabelName, CurrentFilename, CurrentLineNumber);
                             return false;
                         }
                     }
@@ -61,7 +61,7 @@ namespace Brass {
                             return false;
                         }
                     } else {
-                        SubModule = new Module(SubModuleName, ModuleToExpandInto);
+                        SubModule = new Module(LabelName, ModuleToExpandInto);
                     }
 
                     if (!CalculateVariables) ModuleToExpandInto.Modules.Add(SubModuleName, SubModule);
