@@ -51,7 +51,7 @@ namespace Brass {
                     }
 
                     if (Variable.Type.Type == DataType.Structure) {
-                        ((StructureType)Variable.Type).Structure.ExpandLabels(Variable.OwnerModule, Variable, Variable.Name, true, Variable.Value);
+                        ((StructureType)Variable.Type).Structure.ExpandLabels(Variable, Variable.Name, true, Variable.Value);
                     }
 
                     this.Size -= Variable.Size;
@@ -224,12 +224,11 @@ namespace Brass {
                 NewLabel.TempVariable = IsTempVar;
                 NewLabel.ArrayCount = VariableItemCount;
 
-                AllLabelsLocal = WasLocal;
-
-
                 if (Lt.Type == DataType.Structure) {
-                    ((StructureType)Lt).Structure.ExpandLabels(CurrentModule, NewLabel, VariableName, false, 0);
+                    ((StructureType)Lt).Structure.ExpandLabels(NewLabel, VariableName, false, 0);
                 }
+                
+                AllLabelsLocal = WasLocal;
 
             } else {
                 // Adding something to a struct!

@@ -38,7 +38,9 @@ namespace Brass {
                 this.Linenumber = Linenumber;
             }
 
-            public bool ExpandLabels(Module ModuleToExpandInto, LabelDetails RootLabel, string LabelName, bool CalculateVariables, int StartAddress) {
+            public bool ExpandLabels(LabelDetails RootLabel, string LabelName, bool CalculateVariables, int StartAddress) {
+
+                Module ModuleToExpandInto = RootLabel.OwnerModule;
 
                 for (int i = 0; i < RootLabel.ArrayCount; ++i) {
 
@@ -47,27 +49,25 @@ namespace Brass {
 
                     if (RootLabel.ArrayCount != 1) SubModuleName += "[" + i + "]";
 
+                    Module SubModule;
                     if (!CalculateVariables) {
+                        // First pass: create the submodule to store the struct members
                         if (ModuleToExpandInto.Modules.ContainsKey(SubModuleName)) {
                             DisplayError(ErrorType.Error, "Module " + ModuleToExpandInto.Name + " already contains a submodule " + LabelName, CurrentFilename, CurrentLineNumber);
                             return false;
                         }
-                    }
-
-                    Module SubModule;
-                    if (CalculateVariables) {
+                        SubModule = new Module(LabelName, ModuleToExpandInto);
+                        ModuleToExpandInto.Modules.Add(SubModuleName, SubModule);
+                    } else {
+                        // Second pass: retrieve the submodule that stores the struct members
                         if (!ModuleToExpandInto.Modules.TryGetValue(SubModuleName, out SubModule)) {
                             DisplayError(ErrorType.Error, "Fatal error: could not find module '" + LabelName + "' in '" + ModuleToExpandInto.Name + "' to set variable offset.", Filename, Linenumber);
                             return false;
                         }
-                    } else {
-                        SubModule = new Module(LabelName, ModuleToExpandInto);
                     }
 
-                    if (!CalculateVariables) ModuleToExpandInto.Modules.Add(SubModuleName, SubModule);
-
-
-                    foreach (LabelDetails I in this.Items) {
+                    foreach (LabelDetails StructMember in this.Items) {
+                        LabelDetails I = new LabelDetails(StructMember.Type, StructMember.Name, StructMember.Value, StructMember.File, StructMember.Line, StructMember.Page, SubModule, StructMember.IsVariable);
                         bool IsArray = I.ArrayCount != 1;
                         for (int j = IsArray ? -1 : 0; j < I.ArrayCount; ++j) {
 
@@ -88,7 +88,7 @@ namespace Brass {
                             }
                             if (I.Type.Type == DataType.Structure) {
                                 StructureType S = (StructureType)I.Type;
-                                if (!S.Structure.ExpandLabels(SubModule, I, RLName, CalculateVariables, StartAddress - I.Type.Size)) {
+                                if (!S.Structure.ExpandLabels(I, RLName, CalculateVariables, StartAddress - I.Type.Size)) {
                                     return false;
                                 }
                             }
