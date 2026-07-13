@@ -1015,11 +1015,19 @@ multiply_8()" />
         />
 
         <item
-            name="binaryfill/emptyfill"
-            highlight=".binaryfill/.emptyfill"
+            name="signkey"
+            highlight=".signkey"
             colour="directive"
-            syntax=".binaryfill value"
-            description="Specifies the value used when a byte is left undefined in the output binary (defaults to $FF)."
+            syntax=".signkey &lt;i&gt;key&lt;/i&gt;"
+            description="Specifies the developer key name for signing TI applications Defaults to either 0104 or 0102, depending on whether you are creating a TI-83 Plus or a TI-73 application respectively."
+        />
+
+        <item
+            name="appheaderpadding"
+            highlight=".appheaderpadding"
+            colour="directive"
+            syntax=".appheaderpadding size"
+            description="Sets the size of the TI-83 Plus or TI-73 application header in bytes. By default this is 128 bytes, but it can be reduced if desired to free up a small amount of space."
         />
 
         <item

@@ -212,8 +212,8 @@ namespace Brass {
                     byte[] Header = CreateAppHeader();
                     BinaryPage Page0 = Pages[0];
                     
-                    if (Page0.OutputBinary.Length < 128) {
-                        DisplayError(ErrorType.Error, "Page 0 smaller than 128 bytes: header can't be added.");
+                    if (Page0.OutputBinary.Length < Header.Length) {
+                        DisplayError(ErrorType.Error, string.Format("Page 0 smaller than {0} byte{1}: header can't be added.", Header.Length, Header.Length == 1 ? "" : "s"));
                         return false;
                     }
                     bool OverwrittenPage0 = false;
@@ -226,7 +226,7 @@ namespace Brass {
                         Page0.OutputBinary[i].WriteCount++;
                     }
                     if (OverwrittenPage0) {
-                        DisplayError(ErrorType.Error, "Application header overwrites part of your code on page 0 - try .org $4000+128.");
+                        DisplayError(ErrorType.Error, string.Format("Application header overwrites part of your code on page 0 - try .org $4000+{0}.", Header.Length));
                     }
                     StartOutputAddress = 0;
                     EndOutputAddress = (uint)(Pages.Count * 0x4000 - 1);

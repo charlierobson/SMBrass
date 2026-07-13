@@ -78,8 +78,8 @@ namespace Brass {
 
             // Pad
             while (AppHeader.Count < AppHeaderPadding) AppHeader.Add(0x00);
-            if (AppHeader.Count > 128) {
-                DisplayError(ErrorType.Warning, "Application header size > 128 bytes.");
+            if (AppHeader.Count > AppHeaderPadding) {
+                DisplayError(ErrorType.Warning, string.Format("Application header size is {0} byte{1} and only {2} byte{3} are reserved.", AppHeader.Count, AppHeader.Count == 1 ? "" : "s", AppHeaderPadding, AppHeaderPadding == 1 ? "" : "s"));
             }
 
 
