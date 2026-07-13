@@ -1,9 +1,9 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Text;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Text;
 
 namespace Brass {
     public partial class Program {
@@ -217,7 +217,7 @@ namespace Brass {
                         return false;
                     }
                     bool OverwrittenPage0 = false;
-					for (int i = 0; i < Header.Length; ++i) {
+                    for (int i = 0; i < Header.Length; ++i) {
                         if (Page0.OutputBinary[i].WriteCount != 0) {
                             OverwrittenPage0 = true;
                         }
@@ -419,7 +419,7 @@ namespace Brass {
                             for (int i = 0; i < OutputBinary.Length; ++i) {
                                 FormattedVariable.Add(OutputBinary[i]);
                             }
-                
+
                             #endregion
 
                             // Write size
@@ -538,13 +538,13 @@ namespace Brass {
                         }
                     } else {
                         if (CorruptedSection) {
-							DisplayError(ErrorType.Warning, string.Format("Data overlap " + ((CorruptedSectionStart == i - 1) ? "at " : "between ${0:X4}-") + "${1:X4}.", CorruptedSectionStart, ((int)i - 1)));
+                            DisplayError(ErrorType.Warning, string.Format("Data overlap " + ((CorruptedSectionStart == i - 1) ? "at " : "between ${0:X4}-") + "${1:X4}.", CorruptedSectionStart, ((int)i - 1)));
                         }
                         CorruptedSection = false;
                     }
                 }
                 if (CorruptedSection) {
-					DisplayError(ErrorType.Warning, string.Format("Data overlap " + ((CorruptedSectionStart == BinaryEndLocation) ? "at " : "between ${0:X4}-") + "${1:X4}.", CorruptedSectionStart, BinaryEndLocation));
+                    DisplayError(ErrorType.Warning, string.Format("Data overlap " + ((CorruptedSectionStart == BinaryEndLocation) ? "at " : "between ${0:X4}-") + "${1:X4}.", CorruptedSectionStart, BinaryEndLocation));
                 }
 
             } catch (Exception ex) {
@@ -553,6 +553,41 @@ namespace Brass {
             }
 
             if (OldType == Binary.TI73App || OldType == Binary.TI8XApp) {
+
+                // If RabbitSign is next to the Brass executable, use that to sign the app
+                var CurrentProcess = Process.GetCurrentProcess();
+                if (CurrentProcess != null) {
+                    var RabbitSign = Path.Combine(Path.GetDirectoryName(CurrentProcess.MainModule.FileName), "rabbitsign"+Path.GetExtension(CurrentProcess.MainModule.FileName));
+                    if (File.Exists(RabbitSign)) {
+                        Console.WriteLine("Signing application (RabbitSign)...");
+                        using (var RabbitProcess = new Process {
+                            StartInfo = new ProcessStartInfo(RabbitSign, string.Format(@"-g -o ""{0}"" ""{0}""", Path.GetFileName(BinaryFile))) {
+                                UseShellExecute = false,
+                                WorkingDirectory = Path.GetDirectoryName(BinaryFile),
+                                RedirectStandardOutput = true,
+                                RedirectStandardError = true,
+                            }
+                        }) {
+                            // Run RabbitSign
+                            RabbitProcess.Start();
+                            RabbitProcess.WaitForExit();
+
+                            // Display RabbitSign messages
+                            string RabbitMessages;
+                            if ((RabbitMessages = RabbitProcess.StandardOutput.ReadToEnd().Trim()).Length > 0) {
+                                DisplayError(ErrorType.Message, RabbitMessages);
+                            }
+                            if ((RabbitMessages = RabbitProcess.StandardError.ReadToEnd().Trim()).Length > 0) {
+                                DisplayError(ErrorType.Error, RabbitMessages);
+                            }
+
+                            // Check and return exit code
+                            return RabbitProcess.ExitCode == 0;
+                        }
+                    }
+                }
+
+                // Use the WappSign.Sign COM object.
                 Console.WriteLine("Signing application...");
                 
                 try {
@@ -574,6 +609,7 @@ namespace Brass {
                 } catch (Exception ex) {
                     // Didn't work as it should
                     DisplayError(ErrorType.Error, "Could not sign application: " + ex.Message);
+                    return false;
                 }
             }
 

@@ -2,13 +2,15 @@
 <html>
     <link rel="Stylesheet" href="../style.css" />
     <body>
-        <p>NB: This documentation refers to software that is currently in development - some things will change!</p>
         <h3>TI Application Development in Brass</h3>
         <p>Brass can be used to develop applications for the TI-83+ (and compatible) and TI-73 calculators. This document should help you get started.</p>
 
         <h4>Setting up the SDK</h4>
-        <p>Brass does not sign applications itself - it delegates the job to the <i>Wappsign</i> utility supplied as part of the TI-83 Plus SDK. You must have the SDK installed, therefore, to sign applications.</p>
+        <p>Brass does not sign applications itself - it delegates the job to either the <i>Wappsign</i> utility supplied as part of the TI-83 Plus SDK or the third-party RabbitSign. You must have one of the two installed, therefore, to sign applications.</p>
+        <h5>Using Wappsign (TI-83 Plus SDK)</h5>
         <p>You need to run Wappsign. It should be listed somewhere in the TI-83 Plus Flash Debugger start menu entry, or in the <tt>\Utils</tt> subdirectory of the Flash Debugger's installation folder. For signing to work, the Wappsign application needs to know where your key file resides. Click the [...] button next to the 'Key File' box, then browse for the <tt>0104.key</tt> file. Click 'Yes' on the 'This directory is not in your search path. Add it now?' dialog box. Tick the 'Save Settings on Exit' box, then click 'Close'.</p>
+        <h5>Using RabbitSign</h5>
+        <p>Download RabbitSign and place <tt>rabbitsign.exe</tt> in the same directory as <tt>Brass.exe</tt>.</p>
         
         <h4>Simple one-page application</h4>
         <p>Applications are a bit of a pain in comparison to the usual RAM programs, and developing them is not as forgiving. Brass, however, tries to make things a bit easier for you.</p>
