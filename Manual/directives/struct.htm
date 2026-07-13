@@ -2,17 +2,19 @@
         <h3 class="brass_specific">.struct/.endstruct</h3>
         <pre class="code">.struct <i>name</i></pre>
         <p>These directives can be used to define a structure - a consecutive group of variables with a fixed format. Here's an example:</p>
-        <pre class="code">; Define it
+        <pre class="code">; Structure variables generate local labels:
+.local
 
+; Define the structure:
 .struct Point2D
     .var db, X
     .var db, Y
 .endstruct
 
-; Use it
-
+; Declare a structure variable:
 .var Point2D, Me
 
+; Sample code that accesses the structure:
     ld a,10
     ld (Me.X),a
     
@@ -22,7 +24,15 @@
     ld hl,10+32*256
     ld (Me),hl</pre>
         <p>The directive works (in this case) by creating three labels and a new module. One label is <tt class="code">Me</tt>, pointing to the start of the variable. The module created is added as a child to the current one, with the name <tt class="code">Me</tt> and has two child labels, <tt class="code">X</tt> (with a value of <tt class="code">Me+0</tt>) and <tt class="code">Y</tt> (with a value of <tt class="code">Me+1</tt>).</p>
-    <p>You may only use <tt class="code">.var</tt> and conditional directives inside a structure's definition. You can nest structures - for example:</p><pre class="code">.struct Point3D
+    <p>As the structure variable produces a nested module with local labels, you must use the <a href="local.htm"><tt>.local</tt></a> directive to be able to access the structure.</p>
+    <p>You may only use <tt class="code">.var</tt> and conditional directives inside a structure's definition. You can nest structures - for example:</p><pre class="code">.local
+
+.struct Point2D
+    .var db, X
+    .var db, Y
+.endstruct
+
+.struct Point3D
     .var Point2D, P
     .var db,      Z
 .endstruct
