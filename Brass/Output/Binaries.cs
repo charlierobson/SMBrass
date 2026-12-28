@@ -552,66 +552,6 @@ namespace Brass {
                 return false;
             }
 
-            if (OldType == Binary.TI73App || OldType == Binary.TI8XApp) {
-
-                // If RabbitSign is next to the Brass executable, use that to sign the app
-                var CurrentProcess = Process.GetCurrentProcess();
-                if (CurrentProcess != null) {
-                    var RabbitSign = Path.Combine(Path.GetDirectoryName(CurrentProcess.MainModule.FileName), "rabbitsign"+Path.GetExtension(CurrentProcess.MainModule.FileName));
-                    if (File.Exists(RabbitSign)) {
-                        Console.WriteLine("Signing application (RabbitSign)...");
-                        using (var RabbitProcess = new Process {
-                            StartInfo = new ProcessStartInfo(RabbitSign, string.Format(@"-g -o ""{0}"" ""{0}""", Path.GetFileName(BinaryFile))) {
-                                UseShellExecute = false,
-                                WorkingDirectory = Path.GetDirectoryName(BinaryFile),
-                                RedirectStandardOutput = true,
-                                RedirectStandardError = true,
-                            }
-                        }) {
-                            // Run RabbitSign
-                            RabbitProcess.Start();
-                            RabbitProcess.WaitForExit();
-
-                            // Display RabbitSign messages
-                            string RabbitMessages;
-                            if ((RabbitMessages = RabbitProcess.StandardOutput.ReadToEnd().Trim()).Length > 0) {
-                                DisplayError(ErrorType.Message, RabbitMessages);
-                            }
-                            if ((RabbitMessages = RabbitProcess.StandardError.ReadToEnd().Trim()).Length > 0) {
-                                DisplayError(ErrorType.Error, RabbitMessages);
-                            }
-
-                            // Check and return exit code
-                            return RabbitProcess.ExitCode == 0;
-                        }
-                    }
-                }
-
-                // Use the WappSign.Sign COM object.
-                Console.WriteLine("Signing application...");
-                
-                try {
-                    // Sign the app (where BinaryFile is the filename of the .hex file to sign)
-                    AppSigner Signer = new AppSigner(AppSigner.Mode.DetectType);
-
-                    // Get the key file
-                    string KeyFile = Signer.GetKeyFile(BinaryFile);
-                    if (KeyFile == "") throw new Exception("Couldn't find the key file.");
-
-                    // Get the output filename
-                    string SignedAppFilename = Signer.FormatOutput(BinaryFile);
-                    if (SignedAppFilename == "") throw new Exception("Couldn't establish output filename.");
-
-                    // Sign the bugger
-                    int Signed = Signer.Sign(BinaryFile, KeyFile, SignedAppFilename);
-                    if (Signed != 0) throw new Exception(Signer.GetErrorMessage(Signed));
-
-                } catch (Exception ex) {
-                    // Didn't work as it should
-                    DisplayError(ErrorType.Error, "Could not sign application: " + ex.Message);
-                    return false;
-                }
-            }
 
             return true;
         }

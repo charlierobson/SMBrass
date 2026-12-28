@@ -4,7 +4,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using System.IO;
-using System.Drawing;
 
 namespace Brass {
     public partial class Program {
@@ -1890,87 +1889,9 @@ namespace Brass {
                                         break;
                                         #endregion
                                     case ".incbmp":
-                                        #region Monochrome bitmap inclusion
-                                        string[] IncBmpArgs = SafeSplit(RestOfLine, ',');
-
-                                        try {
-                                            if (IncBmpArgs.Length < 1 || IncBmpArgs.Length > 3) throw new Exception("Invalid number of arguments.");
-                                            string BmpFilename = ResolvePath(Filename, ParseString(IncBmpArgs[0], false));
-                                            if (!File.Exists(BmpFilename)) throw new Exception("Image file " + BmpFilename + " not found.");
-                                            using (Bitmap B = new Bitmap(BmpFilename)) {
-                                                bool CanRle = false;
-
-                                                int BmpWidth = B.Width;
-                                                int BmpHeight = B.Height;
-
-                                                if (BmpWidth != 0) {
-
-                                                    /*if (PassNumber == Pass.Labels) {
-                                                        CurrentPage.ProgramCounter += (B.Height * ByteWidth);
-                                                    } else {*/
-                                                    int BrightnessLimiter = 127;
-
-                                                    for (int i = 1; i < IncBmpArgs.Length; i++) {
-                                                        string Arg = IncBmpArgs[i].ToLower().Trim();
-                                                        if (Arg == "rle") {
-                                                            CanRle = true;
-                                                        } else if (Arg.StartsWith("width") || Arg.StartsWith("height")) {
-                                                            string[] BmpSizeArgs = SafeSplit(IncBmpArgs[i].Trim(), '=');
-                                                            if (BmpSizeArgs.Length != 2) {
-                                                                DisplayError(ErrorType.Warning, "Bitmap size argument malformed (" + IncBmpArgs[i].Trim() + ").", Filename, CurrentLineNumber);
-                                                            } else {
-                                                                if (Arg.StartsWith("width")) {
-                                                                    BmpWidth = IntEvaluate(BmpSizeArgs[1]);
-                                                                } else {
-                                                                    BmpHeight = IntEvaluate(BmpSizeArgs[1]);
-                                                                }
-                                                            }
-                                                        } else {
-                                                            BrightnessLimiter = IntEvaluate(IncBmpArgs[i]);
-                                                        }
-                                                    }
-
-                                                    int ByteWidth = 1 + ((BmpWidth - 1) >> 3);
-                                                    int RBmpHeight = B.Height;
-                                                    int RBmpWidth = B.Width;
-                                                    byte[] ToAdd = new byte[BmpHeight * ByteWidth];
-                                                    int AddIndex = 0;
-                                                    for (int y = 0; y < BmpHeight; ++y) {
-                                                        for (int x = 0; x < ByteWidth; ++x) {
-                                                            byte Row = 0x00;
-                                                            for (int i = 0; i < 8; ++i) {
-                                                                Row <<= 1;
-                                                                if (i + x * 8 < B.Width) {
-                                                                    int Pixel = (x >= 0 && x < RBmpWidth && y >= 0 && y < RBmpHeight) ? B.GetPixel(i + x * 8, y).ToArgb() : 0;
-                                                                    int ComparePixel = Pixel & 0xFF;
-                                                                    Pixel >>= 8; ComparePixel += Pixel & 0xFF;
-                                                                    Pixel >>= 8; ComparePixel += Pixel & 0xFF;
-                                                                    ComparePixel /= 3;
-                                                                    if (ComparePixel < BrightnessLimiter) {
-                                                                        Row |= 0x01;
-                                                                    }
-                                                                }
-                                                            }
-                                                            ToAdd[AddIndex++] = Row;
-                                                        }
-                                                    }
-                                                    if (CanRle) ToAdd = RLE(ToAdd);
-                                                    if (PassNumber == Pass.Labels) {
-                                                        CurrentPage.ProgramCounter += (uint)(ToAdd.Length);
-                                                    } else {
-                                                        for (int i = 0; i < ToAdd.Length; i++) {
-                                                            WriteToBinary(ToAdd[i]);
-                                                        }
-                                                    }
-                                                }
-                                                //}
-                                            }
-                                        } catch (Exception ex) {
-                                            DisplayError(ErrorType.Error, "Bitmap inclusion error: " + ex.Message, Filename, CurrentLineNumber);
-                                            if (StrictMode) return false; break;
-                                        }
+                                        DisplayError(ErrorType.Error, ".incbmp is not supported in this build (bitmap support removed).", Filename, CurrentLineNumber);
+                                        if (StrictMode) return false;
                                         break;
-                                        #endregion
                                     case ".using":
                                         #region 'Using' namespaces
                                         /*string UsingName = IsCaseSensitive ? RestOfLine : RestOfLine.ToLower();
