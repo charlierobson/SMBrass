@@ -57,7 +57,7 @@ namespace Brass {
         public static bool ConvertNumber(string Number, bool CanGoWrong, out double Result) {
             double MakeNegative = 1.0d;
 
-            if (Number.StartsWith("¬")) {
+            if (Number.StartsWith("Â¬")) {
                 MakeNegative = -1.0d;
                 Number = Number.Substring(1);
             }
@@ -374,7 +374,7 @@ namespace Brass {
 
             foreach (string[] GroupedOperator in Operators) {
 				foreach (string Operator in GroupedOperator) {
-					Argument = Argument.Replace(Operator + "-", Operator + "¬");
+					Argument = Argument.Replace(Operator + "-", Operator + "Â¬");
 				}
             }
 
@@ -627,7 +627,7 @@ namespace Brass {
                     }
 
                 }
-                if ("()+*/-,|& <>¬~^\\?\t".IndexOf(LineToSplit[i]) != -1 && !AmInString) {
+                if ("()+*/-,|& <>Â¬~^\\?\t".IndexOf(LineToSplit[i]) != -1 && !AmInString) {
                     A.Add(CurrentToken.Trim());
                     A.Add(LineToSplit[i].ToString());
                     CurrentToken = "";
